@@ -1,0 +1,10 @@
+kokoro==0.9.4
+soundfile==0.13.1
+fastapi==0.128.5
+uvicorn[standard]==0.40.0
+websockets>=12.0
+wsproto>=1.2.0
+mlx_lm
+python-multipart
+sentence-transformers
+numpy

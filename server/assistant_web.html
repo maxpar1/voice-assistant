@@ -1,0 +1,1377 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assistant Web Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-a: #fdf9f1;
+      --bg-b: #e8f2ff;
+      --paper: #ffffff;
+      --paper-2: #f7fbff;
+      --ink: #172033;
+      --muted: #5d6880;
+      --edge: #d9e4f5;
+      --accent: #0a7c78;
+      --accent-2: #145dd1;
+      --danger: #b4334d;
+      --ok: #15753b;
+      --warn: #7c5e16;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow: 0 12px 40px rgba(19, 47, 83, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Space Grotesk", "Avenir Next", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(60rem 40rem at 85% -10%, rgba(20, 93, 209, 0.18), rgba(20, 93, 209, 0)),
+        radial-gradient(52rem 36rem at -10% 12%, rgba(10, 124, 120, 0.16), rgba(10, 124, 120, 0)),
+        linear-gradient(150deg, var(--bg-a), var(--bg-b));
+    }
+
+    .shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 16px 24px;
+    }
+
+    .topbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(217, 228, 245, 0.92);
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      padding: 10px 14px;
+      backdrop-filter: blur(6px);
+    }
+
+    .brand {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-sub {
+      color: var(--muted);
+      font-family: "IBM Plex Mono", "Menlo", monospace;
+      font-size: 12px;
+    }
+
+    .status-line {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 12px;
+      font-family: "IBM Plex Mono", "Menlo", monospace;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      background: #c9d5e6;
+      box-shadow: 0 0 0 3px rgba(201, 213, 230, 0.35);
+    }
+
+    .dot.live {
+      background: #2a9f65;
+      box-shadow: 0 0 0 3px rgba(42, 159, 101, 0.25);
+    }
+
+    .dot.warn {
+      background: #c0880f;
+      box-shadow: 0 0 0 3px rgba(192, 136, 15, 0.24);
+    }
+
+    .dot.offline {
+      background: #b03d58;
+      box-shadow: 0 0 0 3px rgba(176, 61, 88, 0.24);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .view-auth {
+      min-height: calc(100vh - 136px);
+      display: grid;
+      place-items: center;
+    }
+
+    .auth-card {
+      width: min(560px, 96vw);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, var(--paper), #f6fbff 88%);
+      border: 1px solid var(--edge);
+      box-shadow: var(--shadow);
+      padding: 18px 18px 20px;
+    }
+
+    .auth-head h1 {
+      margin: 4px 0 6px;
+      font-size: 26px;
+      letter-spacing: 0.01em;
+    }
+
+    .auth-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .tabs {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--edge);
+      border-radius: 999px;
+      background: #fff;
+      color: #2c3a57;
+      font: inherit;
+      font-weight: 600;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      border-color: rgba(20, 93, 209, 0.45);
+      color: #113982;
+      background: rgba(20, 93, 209, 0.08);
+    }
+
+    .form {
+      margin-top: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 13px;
+      color: #2c3850;
+      font-weight: 600;
+    }
+
+    input[type="email"],
+    input[type="password"],
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid #ccd8ec;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      padding: 10px 12px;
+      font: inherit;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 96px;
+    }
+
+    .mono {
+      font-family: "IBM Plex Mono", "Menlo", monospace;
+      font-size: 12px;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: #0f67e3;
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      filter: brightness(1.03);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      background: #fff;
+      border-color: #c8d7ee;
+      color: #25406f;
+      font-weight: 600;
+    }
+
+    .btn-danger {
+      background: #fff;
+      border-color: #e8c1cb;
+      color: #8f3146;
+      font-weight: 700;
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .message {
+      border-radius: 10px;
+      border: 1px solid #dbe5f3;
+      background: #fff;
+      padding: 9px 10px;
+      color: #304261;
+      font-size: 13px;
+      min-height: 36px;
+    }
+
+    .message.error {
+      border-color: #efc6d0;
+      background: #fff6f8;
+      color: #912d45;
+    }
+
+    .message.ok {
+      border-color: #b8ddc6;
+      background: #f4fcf7;
+      color: #1f6a3d;
+    }
+
+    .view-app {
+      display: grid;
+      grid-template-columns: minmax(300px, 380px) 1fr;
+      gap: 14px;
+      min-height: calc(100vh - 120px);
+    }
+
+    .panel {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--edge);
+      background: linear-gradient(180deg, #ffffff, #f8fbff 95%);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .panel-head {
+      border-bottom: 1px solid #dde8f8;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.8);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: #2d3f5f;
+    }
+
+    .panel-body {
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+      overflow: auto;
+      min-height: 0;
+    }
+
+    .stack {
+      display: grid;
+      gap: 8px;
+    }
+
+    .card {
+      border: 1px solid #dbe7f7;
+      border-radius: 12px;
+      background: var(--paper-2);
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 13px;
+      letter-spacing: 0.01em;
+      color: #304166;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .doc-list {
+      border: 1px solid #dbe7f7;
+      border-radius: 12px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .doc-item {
+      display: grid;
+      gap: 6px;
+      border-top: 1px solid #e8effa;
+      padding: 10px;
+    }
+
+    .doc-item:first-child {
+      border-top: 0;
+    }
+
+    .doc-main {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+    }
+
+    .doc-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #27385a;
+      overflow-wrap: anywhere;
+    }
+
+    .doc-meta {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: "IBM Plex Mono", "Menlo", monospace;
+      overflow-wrap: anywhere;
+    }
+
+    .doc-empty {
+      padding: 16px 12px;
+      color: #6b7892;
+      font-size: 13px;
+    }
+
+    .chat-tools {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chat-log {
+      flex: 1;
+      overflow: auto;
+      padding: 12px;
+      display: grid;
+      align-content: start;
+      gap: 10px;
+      background:
+        linear-gradient(180deg, #fbfdff, #f3f8ff);
+    }
+
+    .msg-row {
+      display: flex;
+      width: 100%;
+    }
+
+    .msg-row.user {
+      justify-content: flex-end;
+    }
+
+    .msg-row.assistant,
+    .msg-row.system {
+      justify-content: flex-start;
+    }
+
+    .msg-bubble {
+      max-width: min(78ch, 92%);
+      border-radius: 12px;
+      padding: 10px 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.45;
+      font-size: 14px;
+      border: 1px solid transparent;
+    }
+
+    .msg-bubble.user {
+      background: #e6f0ff;
+      border-color: #c8daf8;
+      color: #163869;
+    }
+
+    .msg-bubble.assistant {
+      background: #f3fff7;
+      border-color: #cdebd8;
+      color: #1c4e38;
+    }
+
+    .msg-bubble.system {
+      background: #fff7ed;
+      border-color: #f0dec4;
+      color: #6c5014;
+      font-family: "IBM Plex Mono", "Menlo", monospace;
+      font-size: 12px;
+    }
+
+    .msg-bubble.streaming::after {
+      content: " ...";
+      animation: pulse 1.15s infinite;
+      opacity: 0.72;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.15; }
+      50% { opacity: 0.95; }
+      100% { opacity: 0.15; }
+    }
+
+    .chat-compose {
+      border-top: 1px solid #dbe7f7;
+      padding: 10px 12px 12px;
+      display: grid;
+      gap: 8px;
+      background: #fff;
+    }
+
+    .compose-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .compose-row textarea {
+      flex: 1;
+      min-height: 54px;
+      max-height: 180px;
+    }
+
+    @media (max-width: 980px) {
+      .view-app {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        min-height: 360px;
+      }
+
+      .chat-log {
+        min-height: 320px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-title">Assistant Console</span>
+        <span class="brand-sub" id="serverOrigin"></span>
+      </div>
+      <div class="status-line">
+        <span class="dot offline" id="wsDot"></span>
+        <span id="wsStatus">WS offline</span>
+        <span id="userStatus">Not signed in</span>
+      </div>
+    </header>
+
+    <section class="view-auth" id="authView">
+      <div class="auth-card">
+        <div class="auth-head">
+          <h1>Login Or Create Account</h1>
+          <p>Text chat, user history, and personal knowledge base all in one web interface.</p>
+        </div>
+        <div class="tabs">
+          <button class="tab-btn active" id="tabLogin" type="button">Login</button>
+          <button class="tab-btn" id="tabRegister" type="button">Register</button>
+        </div>
+
+        <form class="form" id="loginForm">
+          <div class="field">
+            <label for="loginEmail">Email</label>
+            <input id="loginEmail" type="email" autocomplete="username" required>
+          </div>
+          <div class="field">
+            <label for="loginPassword">Password</label>
+            <input id="loginPassword" type="password" autocomplete="current-password" required>
+          </div>
+          <button class="btn" id="loginButton" type="submit">Login</button>
+        </form>
+
+        <form class="form hidden" id="registerForm">
+          <div class="field">
+            <label for="registerEmail">Email</label>
+            <input id="registerEmail" type="email" autocomplete="username" required>
+          </div>
+          <div class="field">
+            <label for="registerPassword">Password (8+ chars)</label>
+            <input id="registerPassword" type="password" autocomplete="new-password" required minlength="8">
+          </div>
+          <div class="field">
+            <label for="registerPasswordConfirm">Confirm Password</label>
+            <input id="registerPasswordConfirm" type="password" autocomplete="new-password" required minlength="8">
+          </div>
+          <button class="btn" id="registerButton" type="submit">Create Account</button>
+        </form>
+
+        <div class="message" id="authMessage">Use your account to start a chat session.</div>
+      </div>
+    </section>
+
+    <section class="view-app hidden" id="appView">
+      <aside class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Knowledge Base</h2>
+          <button class="btn btn-danger" id="logoutButton" type="button">Logout</button>
+        </div>
+        <div class="panel-body">
+          <div class="card">
+            <h3>Status</h3>
+            <div class="small mono" id="kbStatusText">Loading...</div>
+            <button class="btn btn-ghost" id="refreshKbButton" type="button">Refresh KB</button>
+          </div>
+
+          <form class="card" id="kbTextForm">
+            <h3>Add Text Block</h3>
+            <div class="field">
+              <label for="kbTextTitle">Title</label>
+              <input id="kbTextTitle" type="text" placeholder="Example: Product FAQ">
+            </div>
+            <div class="field">
+              <label for="kbTextSource">Source Tag (optional)</label>
+              <input id="kbTextSource" type="text" placeholder="example-notes">
+            </div>
+            <div class="field">
+              <label for="kbTextBody">Text</label>
+              <textarea id="kbTextBody" required placeholder="Paste long-form reference text here..."></textarea>
+            </div>
+            <button class="btn" id="kbTextSubmit" type="submit">Save Text</button>
+          </form>
+
+          <form class="card" id="kbDocForm">
+            <h3>Upload Document</h3>
+            <div class="field">
+              <label for="kbDocFile">File (.txt, .md, .markdown, .pdf)</label>
+              <input id="kbDocFile" type="file" accept=".txt,.md,.markdown,.pdf" required>
+            </div>
+            <div class="field">
+              <label for="kbDocTitle">Title Override (optional)</label>
+              <input id="kbDocTitle" type="text" placeholder="Optional document title">
+            </div>
+            <button class="btn" id="kbDocSubmit" type="submit">Upload File</button>
+          </form>
+
+          <div class="card">
+            <h3>Stored Documents</h3>
+            <div class="doc-list" id="kbDocList">
+              <div class="doc-empty">No documents yet.</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Assistant Chat</h2>
+          <div class="chat-tools">
+            <button class="btn btn-ghost" id="reconnectButton" type="button">Reconnect WS</button>
+            <button class="btn btn-ghost" id="clearHistoryButton" type="button">Clear History</button>
+          </div>
+        </div>
+        <div class="chat-log" id="chatLog"></div>
+        <form class="chat-compose" id="chatForm">
+          <div class="compose-row">
+            <textarea id="chatInput" placeholder="Type your message and press Send..." required></textarea>
+            <button class="btn" id="sendButton" type="submit">Send</button>
+          </div>
+          <div class="small mono">Shift+Enter for new line. Enter to send.</div>
+        </form>
+      </main>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "assistant_web_auth_v1";
+      const RECONNECT_DELAY_MS = 1500;
+
+      const state = {
+        accessToken: "",
+        refreshToken: "",
+        user: null,
+        ws: null,
+        wsManualClose: false,
+        reconnectTimer: null,
+        pendingAssistantBubble: null,
+      };
+
+      const el = {
+        serverOrigin: document.getElementById("serverOrigin"),
+        wsDot: document.getElementById("wsDot"),
+        wsStatus: document.getElementById("wsStatus"),
+        userStatus: document.getElementById("userStatus"),
+        authView: document.getElementById("authView"),
+        appView: document.getElementById("appView"),
+        tabLogin: document.getElementById("tabLogin"),
+        tabRegister: document.getElementById("tabRegister"),
+        loginForm: document.getElementById("loginForm"),
+        registerForm: document.getElementById("registerForm"),
+        loginButton: document.getElementById("loginButton"),
+        registerButton: document.getElementById("registerButton"),
+        loginEmail: document.getElementById("loginEmail"),
+        loginPassword: document.getElementById("loginPassword"),
+        registerEmail: document.getElementById("registerEmail"),
+        registerPassword: document.getElementById("registerPassword"),
+        registerPasswordConfirm: document.getElementById("registerPasswordConfirm"),
+        authMessage: document.getElementById("authMessage"),
+        logoutButton: document.getElementById("logoutButton"),
+        refreshKbButton: document.getElementById("refreshKbButton"),
+        kbStatusText: document.getElementById("kbStatusText"),
+        kbTextForm: document.getElementById("kbTextForm"),
+        kbTextTitle: document.getElementById("kbTextTitle"),
+        kbTextSource: document.getElementById("kbTextSource"),
+        kbTextBody: document.getElementById("kbTextBody"),
+        kbTextSubmit: document.getElementById("kbTextSubmit"),
+        kbDocForm: document.getElementById("kbDocForm"),
+        kbDocFile: document.getElementById("kbDocFile"),
+        kbDocTitle: document.getElementById("kbDocTitle"),
+        kbDocSubmit: document.getElementById("kbDocSubmit"),
+        kbDocList: document.getElementById("kbDocList"),
+        reconnectButton: document.getElementById("reconnectButton"),
+        clearHistoryButton: document.getElementById("clearHistoryButton"),
+        chatLog: document.getElementById("chatLog"),
+        chatForm: document.getElementById("chatForm"),
+        chatInput: document.getElementById("chatInput"),
+        sendButton: document.getElementById("sendButton"),
+      };
+
+      el.serverOrigin.textContent = window.location.origin;
+
+      function setDotState(kind, label) {
+        el.wsDot.classList.remove("live", "warn", "offline");
+        if (kind === "live") {
+          el.wsDot.classList.add("live");
+        } else if (kind === "warn") {
+          el.wsDot.classList.add("warn");
+        } else {
+          el.wsDot.classList.add("offline");
+        }
+        el.wsStatus.textContent = label;
+      }
+
+      function setAuthMessage(text, mode = "neutral") {
+        el.authMessage.textContent = text;
+        el.authMessage.classList.remove("error", "ok");
+        if (mode === "error") {
+          el.authMessage.classList.add("error");
+        } else if (mode === "ok") {
+          el.authMessage.classList.add("ok");
+        }
+      }
+
+      function setBusy(button, busy) {
+        if (!button) {
+          return;
+        }
+        button.disabled = busy;
+      }
+
+      function formatTime(tsSeconds) {
+        if (!Number.isFinite(tsSeconds)) {
+          return "";
+        }
+        return new Date(tsSeconds * 1000).toLocaleString();
+      }
+
+      function saveSession() {
+        const payload = {
+          accessToken: state.accessToken,
+          refreshToken: state.refreshToken,
+          user: state.user,
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      }
+
+      function clearSession() {
+        state.accessToken = "";
+        state.refreshToken = "";
+        state.user = null;
+        localStorage.removeItem(STORAGE_KEY);
+      }
+
+      function loadSession() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          return;
+        }
+        try {
+          const data = JSON.parse(raw);
+          state.accessToken = String(data.accessToken || "");
+          state.refreshToken = String(data.refreshToken || "");
+          if (data.user && typeof data.user === "object") {
+            state.user = {
+              id: Number(data.user.id || 0),
+              email: String(data.user.email || ""),
+            };
+          }
+        } catch (_err) {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+      }
+
+      async function parseResponse(response) {
+        if (response.status === 204) {
+          return null;
+        }
+        const contentType = response.headers.get("content-type") || "";
+        const isJson = contentType.includes("application/json");
+        const body = isJson ? await response.json().catch(() => ({})) : await response.text().catch(() => "");
+        if (!response.ok) {
+          let detail = "request failed";
+          if (body && typeof body === "object") {
+            detail = String(body.detail || body.message || detail);
+          } else if (typeof body === "string" && body.trim()) {
+            detail = body.trim();
+          }
+          throw new Error(detail);
+        }
+        return body;
+      }
+
+      function buildHeaders(options = {}) {
+        const headers = new Headers(options.headers || {});
+        if (!(options.body instanceof FormData) && !headers.has("Content-Type")) {
+          headers.set("Content-Type", "application/json");
+        }
+        return headers;
+      }
+
+      async function publicRequest(path, options = {}) {
+        const response = await fetch(path, {
+          ...options,
+          headers: buildHeaders(options),
+        });
+        return parseResponse(response);
+      }
+
+      async function refreshAccessToken() {
+        if (!state.refreshToken) {
+          return false;
+        }
+        try {
+          const data = await publicRequest("/auth/refresh", {
+            method: "POST",
+            body: JSON.stringify({ refresh_token: state.refreshToken }),
+          });
+          if (!data || !data.access_token || !data.refresh_token || !data.user) {
+            throw new Error("refresh response missing fields");
+          }
+          state.accessToken = String(data.access_token);
+          state.refreshToken = String(data.refresh_token);
+          state.user = {
+            id: Number(data.user.id || 0),
+            email: String(data.user.email || ""),
+          };
+          saveSession();
+          return true;
+        } catch (_err) {
+          clearSession();
+          return false;
+        }
+      }
+
+      async function authedRequest(path, options = {}, allowRefresh = true) {
+        const headers = buildHeaders(options);
+        if (state.accessToken) {
+          headers.set("Authorization", `Bearer ${state.accessToken}`);
+        }
+        const response = await fetch(path, {
+          ...options,
+          headers,
+        });
+        if (response.status === 401 && allowRefresh) {
+          const refreshed = await refreshAccessToken();
+          if (refreshed) {
+            return authedRequest(path, options, false);
+          }
+        }
+        return parseResponse(response);
+      }
+
+      function switchAuthTab(mode) {
+        const isLogin = mode === "login";
+        el.tabLogin.classList.toggle("active", isLogin);
+        el.tabRegister.classList.toggle("active", !isLogin);
+        el.loginForm.classList.toggle("hidden", !isLogin);
+        el.registerForm.classList.toggle("hidden", isLogin);
+      }
+
+      function showAuthView(message = "Use your account to start a chat session.") {
+        el.authView.classList.remove("hidden");
+        el.appView.classList.add("hidden");
+        el.userStatus.textContent = "Not signed in";
+        setDotState("offline", "WS offline");
+        setAuthMessage(message);
+      }
+
+      function showAppView() {
+        el.authView.classList.add("hidden");
+        el.appView.classList.remove("hidden");
+        const email = state.user && state.user.email ? state.user.email : "signed in";
+        el.userStatus.textContent = `User: ${email}`;
+      }
+
+      function appendChat(role, text, streaming = false) {
+        const row = document.createElement("div");
+        row.className = `msg-row ${role}`;
+        const bubble = document.createElement("div");
+        bubble.className = `msg-bubble ${role}`;
+        if (streaming) {
+          bubble.classList.add("streaming");
+        }
+        bubble.textContent = text || "";
+        row.appendChild(bubble);
+        el.chatLog.appendChild(row);
+        el.chatLog.scrollTop = el.chatLog.scrollHeight;
+        return bubble;
+      }
+
+      function clearPendingAssistant() {
+        if (!state.pendingAssistantBubble) {
+          return;
+        }
+        state.pendingAssistantBubble.classList.remove("streaming");
+        state.pendingAssistantBubble = null;
+      }
+
+      function ensurePendingAssistant() {
+        if (!state.pendingAssistantBubble) {
+          state.pendingAssistantBubble = appendChat("assistant", "", true);
+        }
+      }
+
+      function scheduleReconnect() {
+        if (state.reconnectTimer) {
+          return;
+        }
+        setDotState("warn", "WS reconnecting...");
+        state.reconnectTimer = window.setTimeout(() => {
+          state.reconnectTimer = null;
+          connectWs();
+        }, RECONNECT_DELAY_MS);
+      }
+
+      function disconnectWs() {
+        if (!state.ws) {
+          return;
+        }
+        state.wsManualClose = true;
+        state.ws.close();
+        state.ws = null;
+      }
+
+      async function connectWs() {
+        if (!state.accessToken || !state.user) {
+          return;
+        }
+        if (state.ws && (state.ws.readyState === WebSocket.OPEN || state.ws.readyState === WebSocket.CONNECTING)) {
+          return;
+        }
+        clearPendingAssistant();
+        setDotState("warn", "WS connecting...");
+        const scheme = window.location.protocol === "https:" ? "wss" : "ws";
+        const token = encodeURIComponent(state.accessToken);
+        const url = `${scheme}://${window.location.host}/ws/assistant?access_token=${token}`;
+        const ws = new WebSocket(url);
+        state.ws = ws;
+        state.wsManualClose = false;
+
+        ws.addEventListener("open", () => {
+          setDotState("live", "WS connected");
+        });
+
+        ws.addEventListener("message", (event) => {
+          let msg = null;
+          try {
+            msg = JSON.parse(event.data);
+          } catch (_err) {
+            appendChat("system", "Invalid JSON from server.");
+            return;
+          }
+          const kind = String(msg.type || "");
+
+          if (kind === "session.ready") {
+            const sid = String(msg.session_id || "");
+            const authMode = String(msg.auth_mode || "jwt");
+            appendChat("system", `session.ready id=${sid} auth=${authMode}`);
+            return;
+          }
+
+          if (kind === "assistant.start") {
+            ensurePendingAssistant();
+            return;
+          }
+
+          if (kind === "assistant.delta") {
+            ensurePendingAssistant();
+            state.pendingAssistantBubble.textContent += String(msg.text || "");
+            el.chatLog.scrollTop = el.chatLog.scrollHeight;
+            return;
+          }
+
+          if (kind === "assistant.done") {
+            if (state.pendingAssistantBubble) {
+              const finalText = String(msg.text || "");
+              if (finalText && !state.pendingAssistantBubble.textContent.trim()) {
+                state.pendingAssistantBubble.textContent = finalText;
+              }
+            } else {
+              const text = String(msg.text || "").trim();
+              if (text) {
+                appendChat("assistant", text);
+              }
+            }
+            clearPendingAssistant();
+            return;
+          }
+
+          if (kind === "assistant.interrupted") {
+            clearPendingAssistant();
+            appendChat("system", "assistant.interrupted");
+            return;
+          }
+
+          if (kind === "session.reset.done") {
+            el.chatLog.innerHTML = "";
+            appendChat("system", "history cleared");
+            return;
+          }
+
+          if (kind === "error") {
+            clearPendingAssistant();
+            appendChat("system", `error: ${String(msg.message || "unknown error")}`);
+            return;
+          }
+
+          if (kind === "pong") {
+            return;
+          }
+        });
+
+        ws.addEventListener("close", async (event) => {
+          state.ws = null;
+          clearPendingAssistant();
+          if (state.wsManualClose) {
+            state.wsManualClose = false;
+            setDotState("offline", "WS offline");
+            return;
+          }
+
+          if (event.code === 1008 && state.refreshToken) {
+            const refreshed = await refreshAccessToken();
+            if (!refreshed) {
+              clearSession();
+              showAuthView("Session expired. Please login again.");
+              return;
+            }
+          }
+          scheduleReconnect();
+        });
+
+        ws.addEventListener("error", () => {
+          setDotState("warn", "WS error");
+        });
+      }
+
+      function sendChatMessage(text) {
+        const trimmed = String(text || "").trim();
+        if (!trimmed) {
+          return;
+        }
+        if (!state.ws || state.ws.readyState !== WebSocket.OPEN) {
+          appendChat("system", "WebSocket is offline. Reconnecting now.");
+          connectWs();
+          return;
+        }
+        appendChat("user", trimmed);
+        ensurePendingAssistant();
+        try {
+          state.ws.send(
+            JSON.stringify({
+              type: "user.turn",
+              text: trimmed,
+            }),
+          );
+        } catch (_err) {
+          clearPendingAssistant();
+          appendChat("system", "Failed to send message to server.");
+        }
+      }
+
+      async function loadHistory() {
+        try {
+          const data = await authedRequest("/history?limit=100");
+          const items = data && Array.isArray(data.items) ? data.items : [];
+          el.chatLog.innerHTML = "";
+          if (items.length === 0) {
+            appendChat("system", "No prior history for this user.");
+            return;
+          }
+          for (const item of items) {
+            const role = String(item.role || "");
+            const content = String(item.content || "");
+            if (!content.trim()) {
+              continue;
+            }
+            if (role === "user" || role === "assistant") {
+              appendChat(role, content);
+            }
+          }
+        } catch (err) {
+          el.chatLog.innerHTML = "";
+          appendChat("system", `History load failed: ${String(err.message || err)}`);
+        }
+      }
+
+      async function clearHistory() {
+        await authedRequest("/history", { method: "DELETE" });
+        if (state.ws && state.ws.readyState === WebSocket.OPEN) {
+          state.ws.send(JSON.stringify({ type: "session.reset", clear_history: true }));
+        } else {
+          el.chatLog.innerHTML = "";
+          appendChat("system", "history cleared");
+        }
+      }
+
+      async function refreshKbStatus() {
+        try {
+          const data = await authedRequest("/kb/status");
+          const docs = Number(data.documents || 0);
+          const chunks = Number(data.chunks || 0);
+          const model = String(data.embedding_model || "unknown");
+          const device = String(data.embedding_device || "unknown");
+          el.kbStatusText.textContent = `enabled=${Boolean(data.enabled)} model=${model} device=${device} docs=${docs} chunks=${chunks}`;
+          el.kbTextSubmit.disabled = false;
+          el.kbDocSubmit.disabled = false;
+        } catch (err) {
+          const message = String(err.message || err);
+          el.kbStatusText.textContent = `KB unavailable: ${message}`;
+          const disabled = message.toLowerCase().includes("disabled");
+          el.kbTextSubmit.disabled = disabled;
+          el.kbDocSubmit.disabled = disabled;
+        }
+      }
+
+      function renderDocList(items) {
+        el.kbDocList.innerHTML = "";
+        if (!items.length) {
+          const empty = document.createElement("div");
+          empty.className = "doc-empty";
+          empty.textContent = "No documents yet.";
+          el.kbDocList.appendChild(empty);
+          return;
+        }
+        for (const item of items) {
+          const row = document.createElement("div");
+          row.className = "doc-item";
+
+          const top = document.createElement("div");
+          top.className = "doc-main";
+
+          const title = document.createElement("div");
+          title.className = "doc-title";
+          title.textContent = String(item.title || `document-${item.document_id}`);
+
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "btn btn-danger";
+          del.textContent = "Delete";
+          del.dataset.documentId = String(item.document_id);
+          del.addEventListener("click", async () => {
+            del.disabled = true;
+            try {
+              await authedRequest(`/kb/documents/${item.document_id}`, { method: "DELETE" });
+              await Promise.all([loadKbDocuments(), refreshKbStatus()]);
+            } catch (err) {
+              appendChat("system", `Failed to delete doc ${item.document_id}: ${String(err.message || err)}`);
+            } finally {
+              del.disabled = false;
+            }
+          });
+
+          top.appendChild(title);
+          top.appendChild(del);
+
+          const meta = document.createElement("div");
+          meta.className = "doc-meta";
+          const source = String(item.source_name || "-");
+          const createdAt = formatTime(Number(item.created_at || 0));
+          meta.textContent = `id=${item.document_id} type=${item.source_type} chunks=${item.chunk_count} source=${source} created=${createdAt}`;
+
+          row.appendChild(top);
+          row.appendChild(meta);
+          el.kbDocList.appendChild(row);
+        }
+      }
+
+      async function loadKbDocuments() {
+        try {
+          const data = await authedRequest("/kb/documents?limit=200");
+          const items = data && Array.isArray(data.items) ? data.items : [];
+          renderDocList(items);
+        } catch (err) {
+          renderDocList([]);
+          appendChat("system", `KB list error: ${String(err.message || err)}`);
+        }
+      }
+
+      async function ingestText(event) {
+        event.preventDefault();
+        const text = String(el.kbTextBody.value || "");
+        if (!text.trim()) {
+          return;
+        }
+        setBusy(el.kbTextSubmit, true);
+        try {
+          const payload = {
+            title: String(el.kbTextTitle.value || "").trim() || `Text import ${new Date().toISOString()}`,
+            source: String(el.kbTextSource.value || "").trim(),
+            text,
+          };
+          const data = await authedRequest("/kb/text", {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
+          const chunks = Number(data && data.chunk_count ? data.chunk_count : 0);
+          appendChat("system", `KB text saved: chunks=${chunks}`);
+          el.kbTextBody.value = "";
+          await Promise.all([loadKbDocuments(), refreshKbStatus()]);
+        } catch (err) {
+          appendChat("system", `KB text upload failed: ${String(err.message || err)}`);
+        } finally {
+          setBusy(el.kbTextSubmit, false);
+        }
+      }
+
+      async function ingestDocument(event) {
+        event.preventDefault();
+        const file = el.kbDocFile.files && el.kbDocFile.files[0] ? el.kbDocFile.files[0] : null;
+        if (!file) {
+          return;
+        }
+        const formData = new FormData();
+        formData.append("file", file);
+        const title = String(el.kbDocTitle.value || "").trim();
+        if (title) {
+          formData.append("title", title);
+        }
+        setBusy(el.kbDocSubmit, true);
+        try {
+          const data = await authedRequest("/kb/documents", {
+            method: "POST",
+            body: formData,
+          });
+          const chunks = Number(data && data.chunk_count ? data.chunk_count : 0);
+          appendChat("system", `KB document uploaded: ${file.name} chunks=${chunks}`);
+          el.kbDocFile.value = "";
+          el.kbDocTitle.value = "";
+          await Promise.all([loadKbDocuments(), refreshKbStatus()]);
+        } catch (err) {
+          appendChat("system", `KB document upload failed: ${String(err.message || err)}`);
+        } finally {
+          setBusy(el.kbDocSubmit, false);
+        }
+      }
+
+      async function openAppWithCurrentSession() {
+        if (!state.user || !state.accessToken) {
+          showAuthView();
+          return;
+        }
+        showAppView();
+        await Promise.all([loadHistory(), refreshKbStatus(), loadKbDocuments()]);
+        connectWs();
+      }
+
+      async function authenticate(path, email, password, button) {
+        setBusy(button, true);
+        try {
+          const payload = {
+            email: String(email || "").trim(),
+            password: String(password || ""),
+          };
+          const data = await publicRequest(path, {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
+          if (!data || !data.access_token || !data.refresh_token || !data.user) {
+            throw new Error("missing auth fields in response");
+          }
+          state.accessToken = String(data.access_token);
+          state.refreshToken = String(data.refresh_token);
+          state.user = {
+            id: Number(data.user.id || 0),
+            email: String(data.user.email || ""),
+          };
+          saveSession();
+          setAuthMessage("Authentication successful.", "ok");
+          await openAppWithCurrentSession();
+        } catch (err) {
+          setAuthMessage(String(err.message || err), "error");
+        } finally {
+          setBusy(button, false);
+        }
+      }
+
+      async function handleLogout() {
+        disconnectWs();
+        if (state.reconnectTimer) {
+          window.clearTimeout(state.reconnectTimer);
+          state.reconnectTimer = null;
+        }
+        const refresh = state.refreshToken;
+        clearSession();
+        if (refresh) {
+          try {
+            await publicRequest("/auth/logout", {
+              method: "POST",
+              body: JSON.stringify({ refresh_token: refresh }),
+            });
+          } catch (_err) {
+            // Logout should continue even if token is already revoked.
+          }
+        }
+        showAuthView("Logged out.");
+      }
+
+      async function bootstrap() {
+        loadSession();
+        switchAuthTab("login");
+        if (!state.accessToken && !state.refreshToken) {
+          showAuthView();
+          return;
+        }
+        try {
+          const me = await authedRequest("/auth/me");
+          const user = me && me.user ? me.user : null;
+          if (!user) {
+            throw new Error("missing user profile");
+          }
+          state.user = {
+            id: Number(user.id || 0),
+            email: String(user.email || ""),
+          };
+          saveSession();
+          await openAppWithCurrentSession();
+        } catch (_err) {
+          clearSession();
+          showAuthView("Session expired. Please login again.");
+        }
+      }
+
+      el.tabLogin.addEventListener("click", () => switchAuthTab("login"));
+      el.tabRegister.addEventListener("click", () => switchAuthTab("register"));
+
+      el.loginForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        await authenticate("/auth/login", el.loginEmail.value, el.loginPassword.value, el.loginButton);
+      });
+
+      el.registerForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (el.registerPassword.value !== el.registerPasswordConfirm.value) {
+          setAuthMessage("Passwords do not match.", "error");
+          return;
+        }
+        await authenticate(
+          "/auth/register",
+          el.registerEmail.value,
+          el.registerPassword.value,
+          el.registerButton,
+        );
+      });
+
+      el.logoutButton.addEventListener("click", () => {
+        handleLogout();
+      });
+
+      el.refreshKbButton.addEventListener("click", async () => {
+        await Promise.all([refreshKbStatus(), loadKbDocuments()]);
+      });
+
+      el.kbTextForm.addEventListener("submit", ingestText);
+      el.kbDocForm.addEventListener("submit", ingestDocument);
+
+      el.reconnectButton.addEventListener("click", () => {
+        disconnectWs();
+        connectWs();
+      });
+
+      el.clearHistoryButton.addEventListener("click", async () => {
+        try {
+          await clearHistory();
+        } catch (err) {
+          appendChat("system", `clear history failed: ${String(err.message || err)}`);
+        }
+      });
+
+      el.chatForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const text = el.chatInput.value;
+        if (!text.trim()) {
+          return;
+        }
+        sendChatMessage(text);
+        el.chatInput.value = "";
+        el.chatInput.focus();
+      });
+
+      el.chatInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          el.chatForm.requestSubmit();
+        }
+      });
+
+      bootstrap();
+    })();
+  </script>
+</body>
+</html>

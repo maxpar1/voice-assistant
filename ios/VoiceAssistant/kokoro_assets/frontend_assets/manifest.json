@@ -1,0 +1,17 @@
+{
+  "artifact_version": 1,
+  "bundle_gzip": "frontend_bundle.us.json.gz",
+  "bundle_gzip_sha256": "4d5c837cbd178f03f0cc42f68274b08acbc6a290944cd394c645c015810e2a63",
+  "bundle_json": "frontend_bundle.us.json",
+  "bundle_json_sha256": "d369f76812c40da42d2c36df1c76e3064d13ee96adf5ad850843be48bdde128d",
+  "fallback_policy": "full_espeak_style_parity",
+  "locale": "us",
+  "source_hashes": {
+    "config.json": "5abb01e2403b072bf03d04fde160443e209d7a0dad49a423be15196b9b43c17f",
+    "en.py": "d05cd6ba7574d17f1fcce4be0a10eac13a86b8848d3e42a8ab6a92966847b9da",
+    "espeak.py": "71cab8f3b1dd34e2cf7a6a102ff38466c32813afb9ceaae37bd395a0ed88d3fd",
+    "pipeline.py": "0f6ef081765626d911a2081393631b2a477ea3f69cbf233da7c7291054fdb6a4",
+    "tagger_backend.py": "0701494351c56385dbeb7011582e3ffaefdb6d4a34a7c4bcc02fc357b15fa733",
+    "token.py": "d742c6dc27f66367a10560360f48c20161f453f8010cf812875a7523b36e8252"
+  }
+}

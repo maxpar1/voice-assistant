@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+venv/
+*.egg-info/
+
+# Environment
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# macOS
+.DS_Store
+.AppleDouble
+
+# Xcode
+*.xcuserdata
+*.xcuserdatad/
+*.xcworkspace/xcuserdata/
+DerivedData/
+build/
+
+# CoreML models (large binaries — users generate via scripts/)
+# The .mlpackage directories are 100-200MB each and can be regenerated
+# from the Kokoro-82M checkpoint using scripts/convert_kokoro82m_to_coreml.py
+*.mlpackage/
+*.mlmodel
+
+# Server generated outputs
+server/outputs/
+server/.venv/
+
+# Script outputs
+scripts/outputs/
+*.wav
+
+# Internal / local-only
+.claude/
+.codex/
+old-files/
+thoughts/
+TEMPS/
